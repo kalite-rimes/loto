@@ -6,13 +6,8 @@ jobs:
   d:
     runs-on: ubuntu-24.04
     steps:
-      - run: |
-          curl -sS -L -m 40 -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" -o /tmp/f "https://www.national-lottery.co.uk/results/euromillions/draw-history"
-          echo "count 2003:"; grep -o "2003" /tmp/f | wc -l
-          grep -o -E '.{300}04-Dec-2026.{500}' /tmp/f | head -2
-          echo ----
-          grep -o -E '.{200}Dec 2026.{400}' /tmp/f | head -2
-          echo ----
-          grep -o -E '.{150}"drawNumber".{300}' /tmp/f | head -2
-          echo ----; grep -o -E '<script[^>]*(json|data)[^>]*>' /tmp/f | head
-          echo ----; grep -o -E 'Fri 13 Feb 2004.{0,300}' /tmp/f | head -2
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: python .github/scripts/maj_stats.py && cat docs/app/stats.json
+      - run: python .github/scripts/maj_stats.py
