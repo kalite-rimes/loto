@@ -1,0 +1,41 @@
+name: Mettre à jour les statistiques
+
+# Après chaque tirage EuroMillions (mardi et vendredi vers 21h05 à Paris),
+# puis une seconde tentative le lendemain matin si les résultats n'étaient pas encore publiés.
+on:
+  schedule:
+    - cron: '45 21 * * 2,5'   # mardi et vendredi soir
+    - cron: '15 6 * * 3,6'    # mercredi et samedi matin (secours)
+  workflow_dispatch:           # bouton « Run workflow » pour lancer à la main
+
+permissions:
+  contents: write
+
+concurrency:
+  group: stats
+  cancel-in-progress: false
+
+jobs:
+  maj:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Récupérer les derniers tirages
+        run: python .github/scripts/maj_stats.py
+
+      - name: Publier si quelque chose a changé
+        run: |
+          if git diff --quiet -- docs/app/stats.json; then
+            echo "Rien de nouveau."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898+github-actions[bot]@users.noreply.github.com"
+          git add docs/app/stats.json
+          git commit -m "Statistiques : tirage du $(python -c 'import json;print(json.load(open("docs/app/stats.json"))["maj"])')"
+          git push
