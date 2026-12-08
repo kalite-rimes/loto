@@ -2,6 +2,7 @@ name: Compiler l'application Android
 
 on:
   push:
+    branches-ignore: [debug-sources]
   workflow_dispatch:
 
 jobs:

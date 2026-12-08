@@ -1,0 +1,19 @@
+name: debug-sources
+on:
+  push:
+    branches: [debug-sources]
+jobs:
+  d:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          for u in \
+            "https://euromillions.api.pedromealha.dev/v1/draws?year=2026" \
+            "https://www.national-lottery.co.uk/results/euromillions/draw-history/csv" \
+            "https://media.fdj.fr/static-draws/csv/euromillions/euromillions_202002.zip" \
+            "https://media.fdj.fr/static/csv/euromillions/euromillions_202002.zip" ; do
+            echo "=== $u"
+            curl -sS -L -m 40 -A "Mozilla/5.0" -o /tmp/f -w "code=%{http_code} type=%{content_type} size=%{size_download}\n" "$u" || true
+            file /tmp/f; head -c 600 /tmp/f | tr -d '\0' ; echo
+            if file /tmp/f | grep -q Zip; then cd /tmp && unzip -o -q f && ls -la /tmp/*.csv && head -3 /tmp/*.csv && tail -2 /tmp/*.csv; cd -; fi
+          done
