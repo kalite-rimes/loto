@@ -7,6 +7,13 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - run: |
-          curl -sS -L -m 40 -A "Mozilla/5.0" "https://www.national-lottery.co.uk/results/euromillions/draw-history/csv" | sed 's/></>\n</g'
-          echo; echo ====
-          curl -sS -L -m 40 -A "Mozilla/5.0" -H "Accept: text/csv" -o /tmp/c -w "code=%{http_code} type=%{content_type}\n" "https://www.national-lottery.co.uk/results/euromillions/draw-history/csv"; head -c 300 /tmp/c
+          for u in \
+            "https://www.national-lottery.co.uk/results/euromillions/draw-history/draw-details/2003" \
+            "https://www.national-lottery.co.uk/results/euromillions/draw-history" \
+            "https://www.euro-millions.com/results/01-12-2026" \
+            "https://www.euro-millions.com/results-history-2026" ; do
+            echo "=== $u"
+            curl -sS -L -m 30 -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" -o /tmp/f -w "code=%{http_code} type=%{content_type} size=%{size_download}\n" "$u" || true
+            grep -o -iE '(ball|star|balls)[^<]{0,40}>[0-9]{1,2}<' /tmp/f | head -14 | tr '\n' ' '; echo
+            grep -o -E 'draw-details/[0-9]+' /tmp/f | sort -u | head -5 | tr '\n' ' '; echo
+          done
